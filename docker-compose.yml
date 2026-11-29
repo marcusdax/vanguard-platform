@@ -5,7 +5,8 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: vanguard
-      POSTGRES_PASSWORD: vanguard_dev_password_2026
+      # dev only, rotate in production — override via .env (see .env.example)
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-vanguard_dev_password_2026}
       POSTGRES_DB: vanguard_db
     ports:
       - "5436:5432"
@@ -66,10 +67,11 @@ services:
     environment:
       NODE_ENV: production
       PORT: "5000"
-      DATABASE_URL: postgresql://vanguard:vanguard_dev_password_2026@postgres:5432/vanguard_db?schema=public
+      # dev only, rotate in production — override via .env (see .env.example)
+      DATABASE_URL: postgresql://vanguard:${POSTGRES_PASSWORD:-vanguard_dev_password_2026}@postgres:5432/vanguard_db?schema=public
       REDIS_URL: redis://redis:6379
-      JWT_SECRET: vanguard-standalone-dev-jwt-secret-change-in-prod-2026
-      JWT_REFRESH_SECRET: vanguard-standalone-dev-refresh-secret-change-in-prod-2026
+      JWT_SECRET: ${JWT_SECRET:-vanguard-standalone-dev-jwt-secret-change-in-prod-2026}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-vanguard-standalone-dev-refresh-secret-change-in-prod-2026}
       VISION_SERVICE_URL: http://vision:8000
       FRONTEND_URL: http://localhost:3200
       ALLOW_TUNNEL_CORS: "true"

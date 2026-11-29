@@ -86,6 +86,12 @@ export interface VanguardTaskItem {
   pin?: string | null;
   requesterName?: string | null;
   feeDisclosure: string;
+  /**
+   * Real field-capture telemetry recorded for this task (attached by the
+   * capture flow). Null/absent until a genuine capture exists — settlement
+   * must never fabricate this payload.
+   */
+  telemetryPayload?: Record<string, unknown> | null;
   credentialGate: { allowed: true } | CredentialGateBlock;
 }
 

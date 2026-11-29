@@ -27,8 +27,14 @@ def test_real_image_analysis():
         assert res["fileBytes"] > 0
         photo_out = analyze_roof(AnalyzeRequest(fileName="hail_sample.png", notes="hail bruise"))
         assert photo_out["damageClass"] == "HAIL_IMPACT"
+        # Heuristic demo must not emit fabricated calibrated confidence
+        assert photo_out["confidence"] is None
+        assert photo_out["confidence_note"] == "heuristic demo — no calibrated confidence"
+        assert photo_out["engine"] == "heuristic-demo"
         odm = estimate_roof(PhotogrammetryRequest(fileUrls=["/uploads/a.jpg", "/uploads/b.jpg"]))
         assert odm["estimatedSquares"] > 20
+        assert odm["engine"] == "heuristic-demo"
+        assert odm["estimateKind"] == "estimated_example"
         flat = imu_jitter_score(ImuJitterRequest(samples=[1.0, 1.0, 1.0, 1.0, 1.0]))
         assert flat["badgeState"] == "FLAGGED"
         human = imu_jitter_score(ImuJitterRequest(samples=[0.11, 0.19, 0.07, 0.24, 0.13]))

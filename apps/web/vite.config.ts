@@ -35,9 +35,10 @@ export default defineConfig({
     chunkSizeWarningLimit: 1200,
     rollupOptions: {
       output: {
-        manualChunks: {
-          maplibre: ['maplibre-gl'],
-          leaflet: ['leaflet'],
+        // Vite 8 (rolldown) requires the function form of manualChunks.
+        manualChunks(id: string) {
+          if (id.includes('node_modules/maplibre-gl')) return 'maplibre';
+          if (id.includes('node_modules/leaflet')) return 'leaflet';
         },
       },
     },

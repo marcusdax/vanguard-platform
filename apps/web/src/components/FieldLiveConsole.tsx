@@ -109,17 +109,30 @@ export function FieldLiveConsole() {
     try {
       const { data } = await api.post('/field/social/analyze-photo', {
         fileUrl,
-        fileName: 'slope-inspection.jpg',
-        notes: 'Check shingle hail strikes and ridge cap condition',
+        // Real capture context only: derive the file name from the actual upload.
+        // No canned inspection notes — a hardcoded hint string biases the
+        // heuristic classifier (e.g. forcing WIND_CREASE on every photo).
+        fileName: fileUrl ? fileUrl.split('/').pop() : undefined,
       });
       const analysis = data?.data ?? data?.analysis ?? data;
       const damage = analysis?.damageClass ?? 'ASSESSED';
-      const strikes = analysis?.hailStrikeCount ?? 0;
+      // E4: the vision sidecar and the Node fallback both report
+      // hailStrikesPer100SqFt (a per-100-sq-ft density, not a raw count).
+      const strikesPer100 =
+        typeof analysis?.hailStrikesPer100SqFt === 'number'
+          ? analysis.hailStrikesPer100SqFt
+          : null;
       const conf =
         typeof analysis?.confidence === 'number'
           ? ` (${Math.round(analysis.confidence * 100)}% conf)`
-          : '';
-      setVisionSummary(`Vanguard Vision Sidecar: ${damage} · ${strikes} strikes flagged${conf}`);
+          : typeof analysis?.confidence_note === 'string'
+            ? ` (${analysis.confidence_note})`
+            : '';
+      setVisionSummary(
+        `Vanguard Vision Sidecar: ${damage} · ${
+          strikesPer100 === null ? 'n/a' : strikesPer100
+        } strikes/100 sq ft${conf}`,
+      );
     } catch (err: any) {
       setVisionSummary(err?.response?.data?.error || 'Vision inspection request queued.');
     } finally {

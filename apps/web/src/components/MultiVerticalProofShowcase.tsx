@@ -12,6 +12,7 @@ export interface ShowcaseProofCard {
   piiScrubbed: boolean;
 }
 
+// Sample card payloads (illustrative) — static demo data, not live Spaces records.
 export const SHOWCASE_PROOF_CARDS: ShowcaseProofCard[] = [
   {
     id: 'CACAO-CI-2026-001',
@@ -120,7 +121,9 @@ export function MultiVerticalProofShowcase() {
             Zero-PII &lt;5 KB Cryptographic Proof Cards Across Every Sovereign Ecosystem Bucket
           </h2>
           <p className="mt-1 text-xs text-obsidian-muted">
-            Select any vertical below to inspect its live Spaces card payload and verify its SHA-256 digest directly in your browser.
+            Sample card payload (illustrative) — select any vertical below to inspect its static
+            example payload and verify its SHA-256 digest directly in your browser. These cards are
+            demo fixtures, not live Spaces records.
           </p>
         </div>
         <span className="rounded-full border border-obsidian-proof/40 bg-obsidian-proof/10 px-3 py-1 font-mono text-xs text-obsidian-proof">
@@ -147,9 +150,14 @@ export function MultiVerticalProofShowcase() {
             >
               <div className="font-mono text-[11px] text-obsidian-muted">{card.bucket}</div>
               <div className="mt-1 text-sm font-semibold text-obsidian-ink">{card.title}</div>
-              <div className="mt-1.5 inline-flex items-center gap-1 font-mono text-[11px] text-obsidian-proof">
-                <ShieldCheck className="h-3 w-3" />
-                {card.status}
+              <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                <span className="inline-flex items-center gap-1 font-mono text-[11px] text-obsidian-proof">
+                  <ShieldCheck className="h-3 w-3" />
+                  {card.status}
+                </span>
+                <span className="rounded bg-obsidian-elevated px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wide text-obsidian-muted">
+                  Sample (illustrative)
+                </span>
               </div>
             </button>
           );
@@ -160,7 +168,7 @@ export function MultiVerticalProofShowcase() {
         <div className="rounded-lg border border-obsidian-border bg-obsidian-ground p-4">
           <div className="flex items-center justify-between text-xs text-obsidian-muted">
             <span className="font-mono">STANDARD: {active.regulation}</span>
-            <span className="font-mono text-obsidian-proof">ZERO-PII: TRUE</span>
+            <span className="font-mono text-obsidian-proof">SAMPLE PAYLOAD (ILLUSTRATIVE)</span>
           </div>
           <pre className="mt-3 max-h-56 overflow-auto font-mono text-xs text-obsidian-ink">
             {JSON.stringify(active, null, 2)}

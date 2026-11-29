@@ -1,7 +1,7 @@
 /**
- * RoofPro CRM — Backend Server
+ * Vanguard Platform — Backend Server
  *
- * Transforms Atlas Helios storm intelligence into RoofPro CRM:
+ * Powers Vanguard storm intelligence & field operations:
  * - Retains NOAA weather/storm tracking (maps, alerts, forecasts)
  * - Adds CRM: leads, jobs, estimates, calendar, job feed, documents, reporting
  * - WebSocket for real-time job feed & notifications
@@ -193,7 +193,7 @@ io.on('connection', (socket) => {
     socket.leave(`job:${jobId}`);
   });
 
-  // Join AUCTUM Space rooms for live streaming, WebRTC signaling & live tape chat
+  // Join Vanguard Space rooms for live streaming, WebRTC signaling & live tape chat
   socket.on('join:space', (spaceId: string) => {
     if (typeof spaceId === 'string' && spaceId) socket.join(`space:${spaceId}`);
   });
@@ -295,7 +295,7 @@ app.use((_req, res) => {
 
 // ─── Start Server ────────────────────────────────────────
 server.listen(PORT, () => {
-  logger.info(`🚀 RoofPro CRM API Server running on port ${PORT}`);
+  logger.info(`🚀 Vanguard API Server running on port ${PORT}`);
   logger.info(`📊 Health check: http://localhost:${PORT}/api/v1/health`);
   logger.info(`🌦️  Weather API: http://localhost:${PORT}/api/v1/weather`);
   logger.info(`⛈️  Storm API: http://localhost:${PORT}/api/v1/storms`);
