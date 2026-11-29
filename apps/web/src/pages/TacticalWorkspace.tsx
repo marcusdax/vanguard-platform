@@ -36,6 +36,7 @@ import type {
   HardwarePoolItem,
   MicroZoneCluster,
   SpatialAssetItem,
+  VanguardTaskItem,
 } from '@/types/vanguard';
 
 type NavTab = 'overview' | 'dispatch' | 'storms' | 'academy' | 'economics' | 'field' | 'attestor';
@@ -169,16 +170,23 @@ export function TacticalWorkspace() {
     }
   }
 
-  async function settleTask(taskId: string) {
-    setActionBusy(true);
+  async function settleTask(task: VanguardTaskItem) {
     setStatusBanner(null);
+    // E1: never fabricate settlement telemetry. Only the task's own recorded
+    // field capture (telemetryPayload attached by the capture flow) may be
+    // settled. If none was recorded, block honestly instead of inventing one.
+    const recordedCapture =
+      task.telemetryPayload && typeof task.telemetryPayload === 'object'
+        ? task.telemetryPayload
+        : null;
+    if (!recordedCapture || Object.keys(recordedCapture).length === 0) {
+      setStatusBanner('No field capture recorded — attach real capture before settling');
+      return;
+    }
+    setActionBusy(true);
     try {
-      const { data } = await api.post(`/vanguard/dispatch/tasks/${taskId}/settle`, {
-        telemetryPayload: {
-          pitchRatio: '7/12',
-          shingleWearScore: 4,
-          notes: 'Objective field capture verified',
-        },
+      const { data } = await api.post(`/vanguard/dispatch/tasks/${task.id}/settle`, {
+        telemetryPayload: recordedCapture,
       });
       setStatusBanner(
         `Settled to ledger: ${formatUsd(data.workerDirectCents)} direct + ${formatUsd(data.vaultCutCents)} to Hardware Vault.`,
@@ -662,7 +670,7 @@ export function TacticalWorkspace() {
                                   <button
                                     type="button"
                                     disabled={actionBusy}
-                                    onClick={() => void settleTask(task.id)}
+                                    onClick={() => void settleTask(task)}
                                     className="rounded-lg bg-obsidian-proof px-3.5 py-2 text-xs font-semibold text-obsidian-ground"
                                   >
                                     Settle Bounty Now
