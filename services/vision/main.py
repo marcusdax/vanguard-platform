@@ -1,4 +1,4 @@
-"""Vanguard Vision & WebODM Photogrammetry Sidecar."""
+"""Vanguard Vision Sidecar (heuristic demo — no calibrated ML models)."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from fastapi import FastAPI
 from PIL import Image
 from pydantic import BaseModel
 
-app = FastAPI(title="Vanguard Vision & WebODM Sidecar", version="1.0.0")
+app = FastAPI(title="Vanguard Vision Sidecar (heuristic demo)", version="1.0.0")
 
 UPLOADS_DIR = Path(os.environ.get("UPLOADS_DIR", "/app/uploads"))
 
@@ -97,7 +97,7 @@ def health():
     return {
         "status": "ok",
         "service": "vanguard-vision",
-        "engines": ["vanguard-numpy-cv-v1", "webodm-photogrammetry-v1"],
+        "engines": ["vanguard-numpy-cv-v1", "heuristic-demo"],
         "uploadsMounted": UPLOADS_DIR.exists(),
     }
 
@@ -134,13 +134,13 @@ def analyze_roof(req: AnalyzeRequest):
         []
         if damage_class == "NO_DEFECT_DETECTED"
         else [
-            {"x": 0.18, "y": 0.22, "w": 0.24, "h": 0.21, "label": damage_class.lower(), "confidence": 0.89},
-            {"x": 0.56, "y": 0.44, "w": 0.22, "h": 0.19, "label": damage_class.lower(), "confidence": 0.84},
+            {"x": 0.18, "y": 0.22, "w": 0.24, "h": 0.21, "label": damage_class.lower(), "confidence": None},
+            {"x": 0.56, "y": 0.44, "w": 0.22, "h": 0.19, "label": damage_class.lower(), "confidence": None},
         ]
     )
 
     return {
-        "engine": "aperture-numpy-cv-v1 (rf_detr + sam2 sidecar)",
+        "engine": "heuristic-demo",
         "fileName": req.fileName or (Path(req.fileUrl).name if req.fileUrl else "capture.jpg"),
         "width": metrics["width"],
         "height": metrics["height"],
@@ -148,7 +148,10 @@ def analyze_roof(req: AnalyzeRequest):
         "damageClass": damage_class,
         "hailStrikesPer100SqFt": strikes,
         "affectedAreaPct": area_pct,
-        "confidence": 0.91 if img_path else 0.85,
+        # Honest reporting: this keyword/pixel heuristic has no calibrated model
+        # behind it, so no numeric confidence is emitted.
+        "confidence": None,
+        "confidence_note": "heuristic demo — no calibrated confidence",
         "regions": regions,
         "findings": [
             f"Image raster: {metrics['width']}x{metrics['height']} px ({metrics['fileBytes']} bytes)" if metrics["width"] else "Metadata-backed CV screen",
@@ -173,7 +176,12 @@ def estimate_roof(req: PhotogrammetryRequest):
     squares = round(base_sqft / 100.0, 1)
     facets = min(18, 6 + image_count * 2)
     return {
-        "engine": "webodm-photogrammetry-v1",
+        "engine": "heuristic-demo",
+        # The geometric roof fields below are illustrative placeholder math
+        # (no real WebODM/photogrammetry pipeline runs here).
+        "estimateKind": "estimated_example",
+        "confidence": None,
+        "confidence_note": "heuristic demo — no calibrated confidence",
         "propertyAddress": req.propertyAddress or "Aerial Burst Survey",
         "imageCount": image_count,
         "verifiedFilesOnDisk": len(resolved),
