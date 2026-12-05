@@ -4,6 +4,7 @@ import { TacticalWorkspace } from '@/pages/TacticalWorkspace';
 import { CommunityPortal } from '@/pages/CommunityPortal';
 import { VerifierPage } from '@/pages/VerifierPage';
 import { AuthPage } from '@/pages/AuthPage';
+import { FractureQuestPage } from '@/pages/FractureQuestPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -23,6 +24,7 @@ export function App() {
           <Route path="/community" element={<CommunityPortal />} />
           <Route path="/verify" element={<VerifierPage />} />
           <Route path="/verify/:packetId" element={<VerifierPage />} />
+          <Route path="/fracture" element={<FractureQuestPage />} />
           <Route path="/login" element={<AuthPage mode="login" />} />
           <Route path="/register" element={<AuthPage mode="register" />} />
           <Route path="*" element={<Navigate to="/" replace />} />
